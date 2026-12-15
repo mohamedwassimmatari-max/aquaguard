@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQUAGUARD — Underwater Robotics & Aquaculture Monitoring System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #03131e;
+      color: #eef9fc;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Deep ocean radial gradient matching the poster */
+    .ocean-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 68% 54% at 50% 60%, #0b4a64 0%, #062a3c 44%, #03141f 82%, #020c14 100%);
+      z-index: 0;
+    }
+
+    /* Volumetric diagonal light beams from top center */
+    .light-rays {
+      position: fixed;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        linear-gradient(112deg, transparent 22%, rgba(82, 206, 229, 0.055) 33%, rgba(82, 206, 229, 0.015) 42%, transparent 50%),
+        linear-gradient(68deg, transparent 48%, rgba(72, 198, 224, 0.06) 59%, rgba(72, 198, 224, 0.015) 68%, transparent 76%),
+        radial-gradient(ellipse 46% 34% at 50% 6%, rgba(85, 212, 236, 0.11) 0%, transparent 72%);
+      filter: blur(10px);
+    }
+
+    /* Subtle dark oval vignette behind title for crisp legibility */
+    .title-backdrop {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(640px, 92vw);
+      height: 140px;
+      background: radial-gradient(ellipse at center, rgba(2, 12, 20, 0.55) 0%, rgba(2, 12, 20, 0.2) 55%, transparent 78%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Cyan-teal pill CTA button matching the poster */
+    .cta-pill {
+      background: linear-gradient(110deg, #43e5ee 0%, #27c0d6 52%, #1ca3be 100%);
+      color: #041923;
+      box-shadow:
+        0 10px 30px rgba(34, 202, 223, 0.26),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 6px rgba(6, 56, 74, 0.25);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .cta-pill:hover {
+      transform: translateY(-2px) scale(1.018);
+      filter: brightness(1.06);
+      box-shadow:
+        0 14px 38px rgba(56, 225, 242, 0.4),
+        inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+
+    .cta-pill:active {
+      transform: translateY(0) scale(0.99);
+    }
+
+    .cta-pill .arrow {
+      display: inline-block;
+      transition: transform 0.22s ease;
+    }
+
+    .cta-pill:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* Technical corner brackets */
+    .corner-bracket {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      border-color: rgba(145, 212, 224, 0.22);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    #rovCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #rovCanvas:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background layers -->
+  <div class="ocean-bg"></div>
+  <div class="light-rays"></div>
+
+  <!-- Faint technical corner brackets -->
+  <div class="corner-bracket top-5 left-5 sm:top-7 sm:left-7 border-t border-l rounded-tl-sm"></div>
+  <div class="corner-bracket top-5 right-5 sm:top-7 sm:right-7 border-t border-r rounded-tr-sm"></div>
+  <div class="corner-bracket bottom-5 left-5 sm:bottom-7 sm:left-7 border-b border-l rounded-bl-sm"></div>
+  <div class="corner-bracket bottom-5 right-5 sm:bottom-7 sm:right-7 border-b border-r rounded-br-sm"></div>
+
+  <!-- Main full-viewport hero layout -->
+  <main class="relative z-10 w-full h-full flex flex-col items-center justify-between pt-8 sm:pt-12 md:pt-14 pb-2 sm:pb-4 px-4">
+    
+    <!-- Top Editorial Typography & CTA Block -->
+    <header class="relative z-20 flex flex-col items-center text-center max-w-3xl mx-auto shrink-0">
+      <div class="title-backdrop"></div>
+
+      <!-- Top small tracked uppercase label -->
+      <p class="text-[9px] sm:text-[11px] font-medium uppercase tracking-[0.34em] text-[#8eb8c5]/90 mb-3 sm:mb-4">
+        ENGINEERING PROJECT &nbsp;&middot;&nbsp; UNDERWATER SYSTEMS
+      </p>
+
+      <!-- Large crisp uppercase title -->
+      <h1 class="text-[2.35rem] sm:text-[3.6rem] md:text-[4.4rem] font-normal uppercase tracking-[0.26em] text-[#f2fbfe] leading-none pl-[0.26em] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
+        AQUAGUARD
+      </h1>
+
+      <!-- Subtle horizontal divider rule beneath title -->
+      <div class="w-16 sm:w-20 h-[1px] bg-gradient-to-r from-transparent via-[#49d3e3]/65 to-transparent my-4 sm:my-5"></div>
+
+      <!-- Subtitle -->
+      <h2 class="text-sm sm:text-base md:text-[1.12rem] font-normal tracking-[0.02em] text-[#d5edf3] mb-2">
+        Underwater Robotics &amp; Aquaculture Monitoring System
+      </h2>
+
+      <!-- Secondary caption -->
+      <p class="text-[11px] sm:text-xs md:text-[13px] font-light tracking-[0.015em] text-[#7fa4b2] mb-6 sm:mb-8 max-w-md">
+        Explore our interactive ROV project and its 6-axis pilot simulator.
+      </p>
+
+      <!-- Prominent rounded pill-shaped cyan-teal gradient button -->
+      <a
+        href="https://mohamedwassimmatari-max.github.io/aquaguard/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="cta-pill inline-flex items-center justify-center gap-2.5 px-7 sm:px-9 py-3.5 sm:py-4 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-[0.22em] focus:outline-none focus:ring-2 focus:ring-[#6ceef7]/70"
+      >
+        <span>EXPLORE THE PROJECT</span>
+        <span class="arrow text-sm leading-none">&rarr;</span>
+      </a>
+    </header>
+
+    <!-- Bottom Interactive 3D ROV Showcase -->
+    <section id="canvasHost" class="relative w-full flex-1 min-h-[250px] sm:min-h-[320px] max-w-5xl mx-auto flex items-center justify-center" aria-label="Interactive 3D AquaGuard ROV model">
+      <canvas id="rovCanvas"></canvas>
+      <div class="absolute bottom-2 sm:bottom-3 left-1/2 -translate-x-1/2 pointer-events-none text-[9px] sm:text-[10px] tracking-[0.22em] uppercase text-[#6fa0b0]/60 whitespace-nowrap">
+        DRAG TO INSPECT 3D VEHICLE
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Initialize the interactive 3D AquaGuard ROV scene after window load
+    window.onload = function () {
+      const host = document.getElementById('canvasHost');
+      const canvas = document.getElementById('rovCanvas');
+
+      // Renderer configuration with transparent background so CSS ocean gradient shines through
+      const renderer = new THREE.WebGLRenderer({
+        canvas: canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+
+      const scene = new THREE.Scene();
+
+      // Camera positioned to match the hero 3/4 isometric perspective in preview_hi.jpg
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+      camera.position.set(-4.35, 2.25, 5.45);
+      camera.lookAt(0, -0.08, 0.05);
+
+      // Studio + underwater lighting rig for metallic chrome highlights and deep blue shadows
+      const hemiLight = new THREE.HemisphereLight(0xa9eeff, 0x051824, 1.35);
+      scene.add(hemiLight);
+
+      const topKey = new THREE.DirectionalLight(0xe6faff, 2.35);
+      topKey.position.set(1.5, 8.5, 4.5);
+      scene.add(topKey);
+
+      const leftRim = new THREE.DirectionalLight(0x52e0f5, 1.55);
+      leftRim.position.set(-7.5, 3.0, 2.5);
+      scene.add(leftRim);
+
+      const rightFill = new THREE.DirectionalLight(0x2899b8, 1.05);
+      rightFill.position.set(6.5, 1.5, -2.0);
+      scene.add(rightFill);
+
+      const underBounce = new THREE.DirectionalLight(0x165e78, 0.85);
+      underBounce.position.set(0, -6.0, 3.0);
+      scene.add(underBounce);
+
+      // Materials matching the metallic Aluminium 5083 cage, anodized navy housing, cyan rings, and warm LEDs
+      const mats = {
+        chrome: new THREE.MeshStandardMaterial({
+          color: 0xd8e6eb,
+          metalness: 0.88,
+          roughness: 0.18
+        }),
+        alloy: new THREE.MeshStandardMaterial({
+          color: 0xa6bec7,
+          metalness: 0.82,
+          roughness: 0.25
+        }),
+        navy: new THREE.MeshStandardMaterial({
+          color: 0x113654,
+          metalness: 0.58,
+          roughness: 0.28
+        }),
+        royalBlue: new THREE.MeshStandardMaterial({
+          color: 0x16537e,
+          metalness: 0.55,
+          roughness: 0.26
+        }),
+        darkMetal: new THREE.MeshStandardMaterial({
+          color: 0x0d1a24,
+          metalness: 0.72,
+          roughness: 0.32
+        }),
+        rubber: new THREE.MeshStandardMaterial({
+          color: 0x09131a,
+          metalness: 0.25,
+          roughness: 0.58
+        }),
+        cyanRing: new THREE.MeshStandardMaterial({
+          color: 0x26cce0,
+          metalness: 0.45,
+          roughness: 0.22,
+          emissive: 0x0b5869,
+          emissiveIntensity: 0.65
+        }),
+        ledWarm: new THREE.MeshStandardMaterial({
+          color: 0xfff8e7,
+          emissive: 0xffe4ad,
+          emissiveIntensity: 2.2,
+          roughness: 0.1
+        }),
+        ledHalo: new THREE.MeshBasicMaterial({
+          color: 0xfff1cf,
+          transparent: true,
+          opacity: 0.38
+        }),
+        lensGlass: new THREE.MeshPhysicalMaterial({
+          color: 0x08273d,
+          metalness: 0.2,
+          roughness: 0.05,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04
+        }),
+        gold: new THREE.MeshStandardMaterial({
+          color: 0xe6b55c,
+          metalness: 0.72,
+          roughness: 0.25
+        }),
+        whiteProbe: new THREE.MeshStandardMaterial({
+          color: 0xe6f0f2,
+          metalness: 0.35,
+          roughness: 0.28
+        }),
+        blueProbe: new THREE.MeshStandardMaterial({
+          color: 0x1d68c4,
+          metalness: 0.45,
+          roughness: 0.25
+        })
+      };
+
+      // Geometry helper functions
+      function addBox(parent, size, pos, mat, rot = [0, 0, 0]) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), mat);
+        mesh.position.set(...pos);
+        mesh.rotation.set(...rot);
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function addRod(parent, a, b, radius, mat, radial = 14) {
+        const vA = new THREE.Vector3(...a);
+        const vB = new THREE.Vector3(...b);
+        const dir = new THREE.Vector3().subVectors(vB, vA);
+        const mesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(radius, radius, dir.length(), radial),
+          mat
+        );
+        mesh.position.copy(vA).add(vB).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function addTube(parent, points, radius, mat, tubularSegments = 48) {
+        const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+        const mesh = new THREE.Mesh(
+          new THREE.TubeGeometry(curve, tubularSegments, radius, 12, false),
+          mat
+        );
+        parent.add(mesh);
+        return mesh;
+      }
+
+      function addCylinder(parent, rTop, rBot, len, pos, mat, rot = [0, 0, 0]) {
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, len, 28), mat);
+        mesh.position.set(...pos);
+        mesh.rotation.set(...rot);
+        parent.add(mesh);
+        return mesh;
+      }
+
+      // Build detailed AquaGuard ROV assembly
+      const rov = new THREE.Group();
+      scene.add(rov);
+
+      const rotors = [];
+
+      function buildThruster(pos, axis, scale = 1.0) {
+        const g = new THREE.Group();
+        g.position.set(...pos);
+        g.scale.setScalar(scale);
+        g.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 0, 1),
+          new THREE.Vector3(...axis).normalize()
+        );
+        rov.add(g);
+
+        // Outer shroud + signature cyan anodized band
+        const shroud = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.35, 0.35, 0.36, 36, 1, true),
+          mats.darkMetal
+        );
+        shroud.rotation.x = Math.PI / 2;
+        g.add(shroud);
+
+        const cyanBand = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.356, 0.356, 0.14, 36, 1, true),
+          mats.cyanRing
+        );
+        cyanBand.rotation.x = Math.PI / 2;
+        cyanBand.position.z = 0.03;
+        g.add(cyanBand);
+
+        for (const zOff of [-0.18, 0.18]) {
+          const lip = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.036, 12, 36), mats.chrome);
+          lip.position.z = zOff;
+          g.add(lip);
+        }
+
+        // Hub & 5-blade propeller
+        const rotor = new THREE.Group();
+        rotor.position.z = 0.03;
+        g.add(rotor);
+        rotors.push(rotor);
+
+        addCylinder(rotor, 0.105, 0.105, 0.16, [0, 0, 0], mats.royalBlue, [Math.PI / 2, 0, 0]);
+        const noseCone = new THREE.Mesh(new THREE.SphereGeometry(0.095, 16, 12), mats.chrome);
+        noseCone.position.z = 0.09;
+        noseCone.scale.set(1, 1, 0.65);
+        rotor.add(noseCone);
+
+        for (let i = 0; i < 5; i++) {
+          const angle = (i * Math.PI * 2) / 5;
+          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.22, 0.015), mats.alloy);
+          blade.position.set(Math.cos(angle) * 0.18, Math.sin(angle) * 0.18, 0.01);
+          blade.rotation.set(0.35, 0.25, angle + Math.PI / 2);
+          rotor.add(blade);
+        }
+
+        // Rear motor housing & mounting struts
+        addCylinder(g, 0.20, 0.18, 0.34, [0, 0, -0.34], mats.darkMetal, [Math.PI / 2, 0, 0]);
+        addCylinder(g, 0.15, 0.15, 0.08, [0, 0, -0.53], mats.royalBlue, [Math.PI / 2, 0, 0]);
+        addRod(g, [0, 0.28, -0.34], [0, 0.45, -0.34], 0.035, mats.chrome);
+        addRod(g, [0, -0.28, -0.34], [0, -0.45, -0.34], 0.035, mats.chrome);
+      }
+
+      // 1. Tubular Aluminium 5083 Frame with curved corner tubes
+      const W = 1.18, H = 0.74, L = 1.72;
+      for (const side of [-1, 1]) {
+        // Side upper curved perimeter rail
+        addTube(rov, [
+          [side * W, H - 0.15, -L],
+          [side * W, H, -L + 0.18],
+          [side * W, H, L - 0.18],
+          [side * W, H - 0.15, L]
+        ], 0.052, mats.chrome);
+
+        // Side lower curved skid rail
+        addTube(rov, [
+          [side * W, -H + 0.15, -L],
+          [side * W, -H, -L + 0.18],
+          [side * W, -H, L - 0.18],
+          [side * W, -H + 0.15, L]
+        ], 0.052, mats.chrome);
+
+        // Vertical corner posts & mid-frame stanchions
+        for (const zPos of [-L + 0.12, 0.05, L - 0.12]) {
+          addRod(rov, [side * W, -H + 0.05, zPos], [side * W, H - 0.05, zPos], 0.048, mats.chrome);
+          // Blue anodized corner clamps
+          for (const yClamp of [-0.46, 0.46]) {
+            addCylinder(rov, 0.068, 0.068, 0.085, [side * W, yClamp, zPos], mats.royalBlue);
+          }
+        }
+
+        // Mid horizontal side rail & diagonal crash braces
+        addRod(rov, [side * W, 0.05, -L + 0.12], [side * W, 0.05, L - 0.12], 0.038, mats.alloy);
+        addRod(rov, [side * W, H - 0.05, -L + 0.15], [side * 0.85, 0.25, -1.05], 0.032, mats.alloy);
+        addRod(rov, [side * W, H - 0.05, L - 0.15], [side * 0.85, 0.25, 1.05], 0.032, mats.alloy);
+        addRod(rov, [side * W, -H + 0.05, -L + 0.15], [side * 0.85, -0.25, -1.05], 0.032, mats.alloy);
+        addRod(rov, [side * W, -H + 0.05, L - 0.15], [side * 0.85, -0.25, 1.05], 0.032, mats.alloy);
+      }
+
+      // Crossbars connecting left & right frames
+      for (const yPos of [-H, H]) {
+        for (const zPos of [-L + 0.15, L - 0.15]) {
+          addRod(rov, [-W, yPos, zPos], [W, yPos, zPos], 0.048, mats.chrome);
+        }
+      }
+
+      // Top carry handle loop & top cylindrical control pod
+      addTube(rov, [
+        [-0.46, H, 0.22],
+        [-0.46, H + 0.34, 0.22],
+        [-0.36, H + 0.46, 0.22],
+        [0.36, H + 0.46, 0.22],
+        [0.46, H + 0.34, 0.22],
+        [0.46, H, 0.22]
+      ], 0.044, mats.chrome);
+
+      // Top cylindrical electronics bulkhead (visible behind handle in poster)
+      addCylinder(rov, 0.26, 0.26, 0.24, [0, H + 0.12, -0.45], mats.darkMetal);
+      addCylinder(rov, 0.32, 0.32, 0.18, [0, H + 0.28, -0.45], mats.darkMetal);
+      addCylinder(rov, 0.29, 0.29, 0.08, [0, H + 0.39, -0.45], mats.royalBlue);
+      addCylinder(rov, 0.24, 0.24, 0.05, [0, H + 0.44, -0.45], mats.chrome);
+
+      // 2. Central Equipment Enclosure & Top AquaGuard Wave Emblem Plate
+      addBox(rov, [1.54, 0.72, 2.25], [0, 0.02, -0.05], mats.navy);
+      addBox(rov, [1.58, 0.12, 2.3], [0, 0.4, -0.05], mats.darkMetal);
+      addBox(rov, [1.58, 0.12, 2.3], [0, -0.36, -0.05], mats.darkMetal);
+
+      // Sloped top cowling with cyan wave logo
+      addBox(rov, [1.22, 0.16, 1.35], [0, 0.5, 0.35], mats.royalBlue, [0.16, 0, 0]);
+      addBox(rov, [0.95, 0.04, 0.65], [0, 0.58, 0.55], mats.chrome, [0.16, 0, 0]);
+      for (let i = 0; i < 3; i++) {
+        addTube(rov, [
+          [-0.24, 0.61 - i * 0.012, 0.48 + i * 0.075],
+          [-0.08, 0.62 - i * 0.012, 0.44 + i * 0.075],
+          [0.08, 0.60 - i * 0.012, 0.52 + i * 0.075],
+          [0.24, 0.61 - i * 0.012, 0.48 + i * 0.075]
+        ], 0.013, mats.cyanRing, 24);
+      }
+
+      // Side cable manifolds & gold connectors
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 3; i++) {
+          addCylinder(rov, 0.065, 0.065, 0.1, [side * 0.82, 0.24, -0.55 + i * 0.42], mats.darkMetal, [0, 0, Math.PI / 2]);
+          addCylinder(rov, 0.032, 0.032, 0.09, [side * 0.89, 0.24, -0.55 + i * 0.42], mats.gold, [0, 0, Math.PI / 2]);
+        }
+        addTube(rov, [
+          [side * 0.88, 0.24, -0.55],
+          [side * 0.96, 0.05, -0.15],
+          [side * 0.92, -0.18, 0.35]
+        ], 0.022, mats.rubber, 24);
+      }
+
+      // 3. Front Imaging Pod: Blue Armored Housing, Central Lens & Twin Glowing Warm LEDs
+      addBox(rov, [1.46, 0.68, 0.32], [0, 0.02, 1.44], mats.navy);
+      addBox(rov, [1.28, 0.56, 0.12], [0, 0.02, 1.62], mats.royalBlue);
+      addBox(rov, [0.64, 0.46, 0.08], [0, 0.02, 1.69], mats.darkMetal);
+
+      // Central Camera Lens Assembly
+      const outerBezel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.032, 16, 48), mats.chrome);
+      outerBezel.position.set(0, 0.02, 1.74);
+      rov.add(outerBezel);
+
+      const innerBezel = new THREE.Mesh(new THREE.TorusGeometry(0.185, 0.02, 14, 48), mats.cyanRing);
+      innerBezel.position.set(0, 0.02, 1.76);
+      rov.add(innerBezel);
+
+      addCylinder(rov, 0.18, 0.18, 0.12, [0, 0.02, 1.72], mats.rubber, [Math.PI / 2, 0, 0]);
+      const mainLens = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 18), mats.lensGlass);
+      mainLens.position.set(0, 0.02, 1.78);
+      mainLens.scale.set(1, 1, 0.38);
+      rov.add(mainLens);
+
+      // Twin Warm-White LED Headlights in Machined Bezels
+      for (const xSide of [-0.46, 0.46]) {
+        addCylinder(rov, 0.19, 0.19, 0.14, [xSide, 0.03, 1.69], mats.chrome, [Math.PI / 2, 0, 0]);
+        addCylinder(rov, 0.155, 0.155, 0.06, [xSide, 0.03, 1.75], mats.darkMetal, [Math.PI / 2, 0, 0]);
+
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.125, 20, 16), mats.ledWarm);
+        bulb.position.set(xSide, 0.03, 1.77);
+        bulb.scale.set(1, 1, 0.45);
+        rov.add(bulb);
+
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), mats.ledHalo);
+        halo.position.set(xSide, 0.03, 1.82);
+        rov.add(halo);
+
+        const spot = new THREE.PointLight(0xffe8ba, 2.4, 4.5);
+        spot.position.set(xSide, 0.03, 2.05);
+        rov.add(spot);
+      }
+
+      // 4. Six Thrusters (4 Vectored Horizontal + 2 Lower/Vertical)
+      buildThruster([-1.05, 0.16, -1.25], [-0.72, 0.05, -0.68], 0.96);
+      buildThruster([1.05, 0.16, -1.25], [0.72, 0.05, -0.68], 0.96);
+      buildThruster([-1.08, 0.16, 0.92], [-0.75, 0.05, 0.65], 1.0);
+      buildThruster([1.08, 0.16, 0.92], [0.75, 0.05, 0.65], 1.0);
+      buildThruster([-0.82, -0.58, 0.55], [-0.45, -0.55, 0.7], 0.92);
+      buildThruster([0.82, -0.58, 0.55], [0.45, -0.55, 0.7], 0.92);
+
+      // 5. Underside 4-Probe Water Quality Sensor Array
+      addBox(rov, [1.18, 0.08, 0.46], [0, -0.74, 0.65], mats.darkMetal);
+      const probeX = [-0.42, -0.14, 0.14, 0.42];
+      probeX.forEach((px, idx) => {
+        addRod(rov, [px, -0.74, 0.68], [px, -0.94, 0.68], 0.032, mats.chrome);
+        addCylinder(rov, 0.085, 0.085, 0.16, [px, -1.02, 0.68], mats.darkMetal);
+        addCylinder(
+          rov,
+          0.072,
+          0.072,
+          0.32,
+          [px, -1.24, 0.68],
+          idx === 2 ? mats.blueProbe : mats.whiteProbe
+        );
+        addCylinder(rov, 0.054, 0.054, 0.07, [px, -1.43, 0.68], idx % 2 === 0 ? mats.gold : mats.chrome);
+      });
+
+      // 6. Floating Underwater Dust & Micro-Bubble Particles
+      const particleCount = 260;
+      const pPositions = new Float32Array(particleCount * 3);
+      const pBaseY = new Float32Array(particleCount);
+      const pSpeeds = new Float32Array(particleCount);
+
+      for (let i = 0; i < particleCount; i++) {
+        pPositions[i * 3] = (Math.random() - 0.5) * 14;
+        pBaseY[i] = (Math.random() - 0.5) * 8.5;
+        pPositions[i * 3 + 1] = pBaseY[i];
+        pPositions[i * 3 + 2] = (Math.random() - 0.5) * 11;
+        pSpeeds[i] = 0.08 + Math.random() * 0.22;
+      }
+
+      const particleGeo = new THREE.BufferGeometry();
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+
+      const particleMat = new THREE.PointsMaterial({
+        color: 0x9ceaf7,
+        size: 0.038,
+        transparent: true,
+        opacity: 0.48,
+        depthWrite: false
+      });
+
+      const particles = new THREE.Points(particleGeo, particleMat);
+      scene.add(particles);
+
+      // Responsive canvas sizing
+      function handleResize() {
+        const w = host.clientWidth;
+        const h = host.clientHeight;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        // Scale camera distance gently on narrow mobile screens so full ROV stays framed
+        const zoomFactor = w < 520 ? 1.24 : w < 768 ? 1.1 : 1.0;
+        camera.position.set(-4.35 * zoomFactor, 2.25 * zoomFactor, 5.45 * zoomFactor);
+        camera.lookAt(0, -0.1, 0.05);
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener('resize', handleResize);
+      handleResize();
+
+      // Smooth pointer drag & touch inspection around the poster angle
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let targetRotY = 0;
+      let targetRotX = 0;
+      let currentRotY = 0;
+      let currentRotX = 0;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        targetRotY += dx * 0.0075;
+        targetRotX = Math.max(-0.42, Math.min(0.42, targetRotX + dy * 0.005));
+      });
+
+      function endDrag() {
+        isDragging = false;
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      // Main animation loop: gentle underwater hover + spinning thruster blades + rising dust particles
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+
+        // Smoothly damp manual drag rotation; gently return toward hero angle when released
+        if (!isDragging) {
+          targetRotY *= 0.985;
+          targetRotX *= 0.985;
+        }
+        currentRotY += (targetRotY - currentRotY) * 0.08;
+        currentRotX += (targetRotX - currentRotX) * 0.08;
+
+        // Subtle buoyant hover in water
+        rov.position.y = 0.08 + Math.sin(elapsed * 1.45) * 0.075;
+        rov.rotation.y = currentRotY + Math.sin(elapsed * 0.65) * 0.045;
+        rov.rotation.x = currentRotX + Math.cos(elapsed * 0.9) * 0.022;
+        rov.rotation.z = Math.sin(elapsed * 0.8) * 0.02;
+
+        // Spin ducted thruster propellers
+        rotors.forEach((r, idx) => {
+          r.rotation.z += (idx % 2 === 0 ? 1 : -1) * 0.09;
+        });
+
+        // Drift underwater particles upward
+        const posAttr = particleGeo.attributes.position;
+        for (let i = 0; i < particleCount; i++) {
+          let y = posAttr.getY(i) + pSpeeds[i] * 0.012;
+          if (y > 4.25) y = -4.25;
+          posAttr.setY(i, y);
+        }
+        posAttr.needsUpdate = true;
+        particles.rotation.y = elapsed * 0.025;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    };
+  </script>
+</body>
+</html>
