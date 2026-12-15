@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#061522">
+<meta name="description" content="AquaGuard — an interactive engineering showcase of a conceptual underwater ROV for aquaculture monitoring.">
+<link rel="icon" href="assets/aquaguard-mark.svg" type="image/svg+xml">
+<meta property="og:title" content="AquaGuard | Underwater Robotics for Aquaculture">
+<meta property="og:description" content="Explore and pilot the AquaGuard ROV concept in an interactive local 3D simulator.">
+<title>AquaGuard | Underwater Robotics for Aquaculture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06131e;--bg2:#081c29;--panel:#0b2230;--panel2:#0e2b3b;--line:rgba(111,190,204,.19);
+  --text:#eaf7f8;--muted:#91aeb8;--muted2:#64818d;--cyan:#42d9e5;--cyan2:#13aebd;--mint:#9bf2d5;
+  --gold:#ffc36f;--red:#ff8880;--radius:18px;--mono:'DM Mono',monospace;--sans:Manrope,system-ui,sans-serif;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:84px}body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 75% 0%,rgba(22,112,137,.16),transparent 40%),radial-gradient(ellipse at 6% 45%,rgba(15,84,107,.12),transparent 38%),linear-gradient(180deg,#06131e,#071824 54%,#06131e)}
+a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(1450px,calc(100% - 64px));margin:auto}.mono{font-family:var(--mono)}.eyebrow{display:flex;align-items:center;gap:11px;color:var(--cyan);font:10px var(--mono);letter-spacing:.2em;text-transform:uppercase}.eyebrow:before{content:"";width:25px;height:1px;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+header{height:76px;position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);background:rgba(5,18,28,.86);backdrop-filter:blur(16px)}.nav{height:100%;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.045em}.brand-mark{width:42px;height:38px;display:grid;place-items:center;border:1px solid rgba(66,217,229,.42);border-radius:11px;background:linear-gradient(145deg,rgba(66,217,229,.15),rgba(19,174,189,.03));color:var(--cyan);font-size:23px;box-shadow:inset 0 0 20px rgba(66,217,229,.07),0 0 22px rgba(66,217,229,.08)}.brand-name{font-size:16px}.brand-name span{color:var(--cyan)}.brand-name small{display:block;margin-top:3px;font:9px var(--mono);letter-spacing:.17em;color:var(--muted)}nav{display:flex;align-items:center;gap:28px;color:#9ab5bd;font-size:11px;font-weight:700;letter-spacing:.08em}nav a{transition:.2s}nav a:hover{color:var(--cyan)}.nav-cta{border:1px solid rgba(66,217,229,.4);border-radius:8px;padding:10px 13px;color:var(--cyan);font:10px var(--mono);letter-spacing:.08em}.nav-cta:hover{background:rgba(66,217,229,.1)}
+.hero{position:relative;min-height:640px;padding:74px 0 46px;overflow:hidden}.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#06131e 0%,rgba(6,19,30,.94) 24%,rgba(6,19,30,.35) 63%,rgba(6,19,30,.12) 100%);z-index:0}.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:.82fr 1.18fr;align-items:center;gap:36px}.hero-copy{padding:10px 0 30px}.hero h1{font:700 clamp(54px,7vw,98px)/.91 'Barlow Condensed',sans-serif;letter-spacing:-.025em;text-transform:uppercase;margin:22px 0}.hero h1 span{color:var(--cyan);text-shadow:0 0 34px rgba(66,217,229,.19)}.hero-lead{color:#a9c0c7;font-size:14px;line-height:1.9;max-width:520px;margin:0}.hero-actions{display:flex;gap:11px;flex-wrap:wrap;margin:30px 0}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:9px;padding:13px 17px;border:1px solid rgba(119,181,197,.25);background:rgba(15,43,58,.78);color:var(--text);font:11px var(--mono);letter-spacing:.06em;cursor:pointer;transition:.2s}.btn:hover{border-color:var(--cyan);transform:translateY(-2px);color:var(--cyan)}.btn.primary{color:#04171f;background:var(--cyan);border-color:var(--cyan);font-weight:500;box-shadow:0 8px 28px rgba(66,217,229,.18)}.btn.primary:hover{background:#8af1f4;color:#04171f}.btn.subtle{background:transparent}.hero-facts{display:flex;gap:22px;flex-wrap:wrap;margin-top:32px}.hero-fact{border-left:1px solid rgba(66,217,229,.4);padding-left:12px}.hero-fact b{display:block;font:600 22px 'Barlow Condensed',sans-serif;letter-spacing:.04em}.hero-fact span{display:block;color:var(--muted);font:9px var(--mono);letter-spacing:.12em;margin-top:3px}.hero-stage{position:relative;height:480px;border:1px solid rgba(79,173,194,.2);border-radius:24px;overflow:hidden;background:radial-gradient(ellipse at 52% 48%,rgba(12,99,124,.29),transparent 53%),linear-gradient(135deg,rgba(10,41,58,.9),rgba(5,21,33,.95));box-shadow:0 28px 90px rgba(0,0,0,.35),inset 0 0 60px rgba(34,157,183,.07)}.hero-stage:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(105,202,215,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(105,202,215,.06) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(transparent,#000 18%,#000 80%,transparent)}.hero-stage:after{content:"AQUAGUARD // ROV-01";position:absolute;left:18px;top:17px;color:rgba(156,222,230,.72);font:9px var(--mono);letter-spacing:.16em;pointer-events:none}.hero-stage #heroCanvas{position:absolute;inset:0}.hero-stage canvas{display:block;width:100%;height:100%}.stage-caption{position:absolute;bottom:15px;left:17px;right:17px;display:flex;justify-content:space-between;gap:12px;pointer-events:none;color:#9bbbc2;font:9px var(--mono);letter-spacing:.1em}.stage-caption span:last-child{color:var(--cyan)}.hero-scroll{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);color:var(--muted2);font:9px var(--mono);letter-spacing:.2em}
+.section{padding:80px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:28px}.section-head h2{font:600 clamp(34px,4.5vw,56px)/.95 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.015em;margin:13px 0 0}.section-head h2 span{color:var(--cyan)}.section-head p{max-width:460px;margin:0;color:var(--muted);font-size:12px;line-height:1.8}.panel{background:linear-gradient(150deg,rgba(13,41,56,.96),rgba(7,27,40,.98));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:0 17px 55px rgba(0,0,0,.17)}.panel-top{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:16px 19px;border-bottom:1px solid var(--line)}.panel-top strong{font:10px var(--mono);letter-spacing:.11em}.panel-top small{color:var(--muted);font:9px var(--mono);letter-spacing:.08em}
+.explorer-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.72fr);gap:16px}.viewer-panel{min-width:0}.viewer-area{height:560px;position:relative;background:radial-gradient(ellipse at 50% 50%,#0e4255 0,#082c40 39%,#061b2b 100%);overflow:hidden}.viewer-area:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(98,194,212,.065) 1px,transparent 1px),linear-gradient(90deg,rgba(98,194,212,.065) 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at center,#000 20%,transparent 83%);pointer-events:none}.viewer-area:after{content:"60 × 40 × 30 CM  /  CONCEPT MODEL";position:absolute;right:16px;top:15px;color:rgba(147,210,219,.73);font:9px var(--mono);letter-spacing:.12em;pointer-events:none}#mainCanvas{position:absolute;inset:0}.viewer-label{position:absolute;left:17px;top:15px;color:var(--mint);font:9px var(--mono);letter-spacing:.11em;background:rgba(5,26,37,.72);border:1px solid rgba(111,220,208,.23);border-radius:6px;padding:7px 9px;pointer-events:none}.viewer-hint{position:absolute;left:16px;bottom:14px;color:#a0bdc6;background:rgba(4,19,29,.68);border:1px solid rgba(145,196,205,.17);border-radius:7px;padding:8px 10px;font:9px var(--mono);pointer-events:none}.viewer-controls{display:flex;gap:8px;flex-wrap:wrap;padding:13px 15px;border-top:1px solid var(--line)}.viewer-controls .btn{padding:9px 12px;font-size:9px}.viewer-controls .btn.selected{border-color:var(--cyan);color:var(--cyan);background:rgba(66,217,229,.08)}
+.inspector{display:flex;flex-direction:column;gap:15px}.inspector-card{padding:18px}.part-kicker{color:var(--cyan);font:9px var(--mono);letter-spacing:.17em}.part-title{font:600 27px/1.02 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:10px 0 9px}.part-copy{color:#a2bbc3;font-size:11px;line-height:1.8;margin:0}.part-meta{margin-top:15px;padding-top:13px;border-top:1px solid var(--line);color:#b6d3d9;font:9px var(--mono);letter-spacing:.06em;line-height:1.7}.parts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 13px 14px}.part-btn{text-align:left;padding:12px 11px;border:1px solid rgba(114,184,199,.16);border-radius:10px;background:rgba(6,27,40,.8);color:var(--text);cursor:pointer;transition:.2s;min-height:72px}.part-btn:hover,.part-btn.active{border-color:rgba(66,217,229,.65);background:rgba(24,87,101,.38);box-shadow:inset 0 0 20px rgba(66,217,229,.04)}.part-btn b{display:block;font:10px var(--mono);letter-spacing:.025em}.part-btn span{display:block;color:var(--muted);font:8px var(--mono);letter-spacing:.08em;margin-top:7px}.spec-mini{padding:16px 18px}.spec-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(114,184,199,.11);font-size:10px}.spec-line:last-child{border:0}.spec-line span{color:var(--muted)}.spec-line b{font:10px var(--mono);color:#d7eef0;text-align:right}.spec-foot{color:var(--gold);font:8px var(--mono);letter-spacing:.07em;margin-top:10px;line-height:1.7}
+.subsystem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.subsystem{padding:21px;min-height:205px;position:relative}.subsystem-num{font:9px var(--mono);color:var(--cyan);letter-spacing:.15em}.subsystem-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid rgba(66,217,229,.27);border-radius:12px;color:var(--cyan);font-size:18px;margin:18px 0 14px;background:rgba(66,217,229,.05)}.subsystem h3{font:600 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0 0 9px}.subsystem p{font-size:10px;color:var(--muted);line-height:1.8;margin:0}.subsystem .more{display:block;margin-top:15px;color:#9bdde2;font:9px var(--mono);letter-spacing:.1em}
+.arch-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}.arch-card{padding:22px}.arch-card h3{font:600 28px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0 0 10px}.arch-card p{font-size:11px;color:var(--muted);line-height:1.85;margin:0}.arch-list{margin-top:18px;display:grid;gap:10px}.arch-row{display:grid;grid-template-columns:32px 1fr;gap:11px;align-items:start}.arch-row .num{height:28px;width:28px;display:grid;place-items:center;border:1px solid rgba(66,217,229,.28);border-radius:8px;color:var(--cyan);font:9px var(--mono)}.arch-row b{display:block;font-size:10px;margin:1px 0 4px}.arch-row span{display:block;color:var(--muted);font-size:9px;line-height:1.65}.arch-visual{position:relative;min-height:330px;overflow:hidden;border-radius:13px;background:radial-gradient(ellipse at center,rgba(24,111,129,.17),transparent 65%),#081e2c;border:1px solid rgba(107,188,200,.15);display:flex;align-items:center;justify-content:center}.arch-visual img{width:93%;height:290px;object-fit:contain;mix-blend-mode:screen;opacity:.92}.arch-overlay{position:absolute;left:14px;bottom:13px;color:#9bbfc6;font:8px var(--mono);letter-spacing:.1em}
+.blueprint-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.blueprint-card .blueprint-image{display:block;padding:12px;background:#071724}.blueprint-card img{display:block;width:100%;height:320px;object-fit:contain;border-radius:8px;background:#e8edf0;transition:.25s}.blueprint-card:hover img{transform:scale(1.012)}.blueprint-meta{padding:16px 18px}.blueprint-meta b{font:600 20px 'Barlow Condensed',sans-serif;text-transform:uppercase}.blueprint-meta p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.7}
+.telemetry-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{padding:17px 18px;min-height:145px;position:relative}.metric-label{color:var(--muted);font:9px var(--mono);letter-spacing:.13em}.metric-number{font:600 35px 'Barlow Condensed',sans-serif;margin:11px 0 3px}.metric-number em{font:11px var(--mono);font-style:normal;color:var(--muted)}.metric-status{color:var(--mint);font:8px var(--mono);letter-spacing:.08em}.meter{height:3px;background:rgba(146,188,196,.15);border-radius:5px;margin-top:14px;overflow:hidden}.meter i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#128d9b,var(--cyan));box-shadow:0 0 10px var(--cyan)}.telemetry-note{color:var(--gold);font:9px var(--mono);margin-top:14px;line-height:1.7}
+.mission-grid{display:grid;grid-template-columns:1fr .75fr;gap:16px}.mission-console{padding:22px}.mission-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.mission-head h3{font:600 28px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0}.mission-state{color:var(--mint);font:9px var(--mono);letter-spacing:.12em;border:1px solid rgba(155,242,213,.25);border-radius:6px;padding:7px 9px}.mission-desc{color:var(--muted);font-size:10px;line-height:1.8;margin:10px 0 20px}.mission-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.mission-step{position:relative;padding:12px 8px 11px;border:1px solid rgba(117,181,192,.18);border-radius:9px;background:rgba(4,20,31,.4);min-height:78px}.mission-step.done{border-color:rgba(66,217,229,.65);background:rgba(17,91,103,.2)}.mission-step .n{font:9px var(--mono);color:var(--cyan)}.mission-step b{display:block;font:10px var(--mono);margin-top:9px}.mission-step small{display:block;color:var(--muted);font:8px var(--mono);margin-top:5px}.mission-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.mission-log{padding:20px}.mission-log h3{font:600 22px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0 0 15px}.log-entry{padding:9px 0;border-bottom:1px solid rgba(113,178,190,.12);font:9px var(--mono);color:var(--muted);line-height:1.6}.log-entry:last-child{border:0}.log-entry span{color:var(--cyan);margin-right:8px}
+.spec-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.spec-box{padding:16px 14px}.spec-box span{display:block;color:var(--muted);font:8px var(--mono);letter-spacing:.12em}.spec-box b{display:block;margin-top:10px;font:600 20px 'Barlow Condensed',sans-serif}.spec-box small{display:block;margin-top:6px;color:var(--muted2);font:8px var(--mono);line-height:1.5}.concept-disclaimer{margin-top:13px;color:var(--gold);font:9px var(--mono);line-height:1.8}
+footer{border-top:1px solid var(--line);padding:27px 0 35px;color:var(--muted);font:9px var(--mono);letter-spacing:.07em}.footer-row{display:flex;align-items:center;justify-content:space-between;gap:20px}.footer-brand{color:var(--text);font:700 16px var(--sans);letter-spacing:.04em}.footer-brand span{color:var(--cyan)}.footer-note{max-width:520px;text-align:right;line-height:1.8}
+.toast{position:fixed;z-index:60;left:50%;bottom:22px;transform:translate(-50%,18px);opacity:0;pointer-events:none;border:1px solid rgba(66,217,229,.35);background:#0c3342;color:#e7fbfd;padding:11px 15px;border-radius:8px;font:10px var(--mono);transition:.24s;box-shadow:0 15px 40px rgba(0,0,0,.35)}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1080px){.hero-grid{grid-template-columns:.8fr 1.2fr;gap:20px}.hero-stage{height:420px}.explorer-grid{grid-template-columns:1fr}.inspector{display:grid;grid-template-columns:1fr 1fr}.inspector>.panel:last-child{grid-column:1/-1}.subsystem-grid{grid-template-columns:repeat(2,1fr)}.spec-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.wrap{width:min(100% - 34px,650px)}header{height:66px}nav{display:none}.hero{padding:46px 0 38px;min-height:auto}.hero:after{background:linear-gradient(180deg,rgba(6,19,30,.1),#06131e 92%)}.hero-grid{grid-template-columns:1fr}.hero-copy{padding-bottom:0}.hero h1{font-size:62px}.hero-stage{height:390px}.hero-scroll{display:none}.section{padding:58px 0}.section-head{display:block}.section-head p{margin-top:14px}.viewer-area{height:450px}.inspector{grid-template-columns:1fr}.inspector>.panel:last-child{grid-column:auto}.arch-grid,.mission-grid{grid-template-columns:1fr}.blueprint-grid{grid-template-columns:1fr}.blueprint-card img{height:270px}.telemetry-grid{grid-template-columns:1fr 1fr}.spec-grid{grid-template-columns:repeat(2,1fr)}.mission-steps{grid-template-columns:repeat(2,1fr)}.footer-row{display:block}.footer-note{text-align:left;margin-top:12px}}
+@media(max-width:430px){.hero h1{font-size:55px}.hero-facts{gap:14px}.hero-fact b{font-size:19px}.hero-stage{height:330px}.viewer-area{height:370px}.viewer-controls{gap:6px}.viewer-controls .btn{padding:8px 9px}.subsystem-grid{grid-template-columns:1fr}.telemetry-grid{grid-template-columns:1fr 1fr}.metric{padding:14px}.metric-number{font-size:30px}.blueprint-card img{height:220px}.mission-step{min-height:70px}}
+
+/* PILOT CONSOLE / INTERACTIVE SIMULATOR */
+.pilot-console{margin-top:18px;padding:0;background:linear-gradient(145deg,rgba(10,38,53,.98),rgba(5,23,36,.99));}
+.pilot-console>.panel-top{padding:18px 20px;background:rgba(5,20,31,.45)}
+.pilot-console>.panel-top strong{font-size:11px;letter-spacing:.15em}
+.pilot-console>.panel-top small{color:var(--mint)}
+.pilot-grid{display:grid;grid-template-columns:1.05fr .9fr 1fr;gap:12px;padding:13px}
+.pilot-card{min-width:0;border:1px solid rgba(104,185,199,.16);border-radius:13px;background:rgba(4,20,31,.58);padding:15px}
+.pilot-card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#dff4f5;font:10px var(--mono);letter-spacing:.12em;margin-bottom:13px}
+.pilot-card-title small{font-size:8px;color:var(--muted)}
+.pilot-badge{border:1px solid rgba(255,195,111,.35);color:var(--gold);padding:5px 7px;border-radius:5px;font:8px var(--mono);letter-spacing:.1em;white-space:nowrap}
+.pilot-badge.armed{color:var(--mint);border-color:rgba(155,242,213,.42);background:rgba(155,242,213,.07)}
+.drive-layout{display:grid;grid-template-columns:1fr 76px;gap:12px;align-items:center}
+.control-pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:250px;margin:0 auto}
+.hold-button{min-height:54px;border:1px solid rgba(92,181,198,.26);border-radius:9px;color:#dff7f8;background:linear-gradient(150deg,rgba(18,64,81,.9),rgba(7,31,45,.95));cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:10px var(--mono);touch-action:none;user-select:none;transition:background .12s,border-color .12s,transform .12s}
+.hold-button b{font-size:18px;line-height:1;color:var(--cyan)}
+.hold-button kbd{font:8px var(--mono);color:#7798a3}
+.hold-button:hover,.hold-button.is-held{border-color:var(--cyan);background:rgba(25,113,130,.38);box-shadow:inset 0 0 18px rgba(66,217,229,.12);transform:translateY(-1px)}
+.hold-button.stop-pad{background:rgba(105,37,43,.28);border-color:rgba(255,136,128,.28);color:#ffc5c1}
+.hold-button.stop-pad b{color:var(--red)}
+.control-blank{pointer-events:none;opacity:0}
+.vertical-control{display:flex;flex-direction:column;gap:8px}
+.vertical-control .hold-button{min-height:62px;width:100%}
+.key-help{margin-top:13px;color:#7899a4;font:8px/1.8 var(--mono);letter-spacing:.06em;text-align:center}
+.key-help strong{color:#a9d8df;font-weight:500}
+.readout-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.readout{padding:11px 10px;border:1px solid rgba(99,179,194,.15);border-radius:8px;background:rgba(11,43,57,.55);min-height:64px}
+.readout span{display:block;color:#819fab;font:8px var(--mono);letter-spacing:.13em}
+.readout b{display:block;color:#eafafa;font:600 23px 'Barlow Condensed',sans-serif;margin-top:5px}
+.readout b small{font:9px var(--mono);color:#a4c5cd}
+.throttle-control{margin-top:15px}
+.throttle-control label{display:flex;align-items:center;justify-content:space-between;color:#9dbbc4;font:8px var(--mono);letter-spacing:.12em;margin-bottom:9px}
+.throttle-control label strong{color:var(--cyan);font-size:11px}
+.throttle-control input{width:100%;accent-color:var(--cyan);cursor:pointer}
+.range-ends{display:flex;justify-content:space-between;color:#688994;font:8px var(--mono);margin-top:3px}
+.pilot-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}
+.pilot-actions .btn{min-height:39px;padding:9px;font-size:8px;letter-spacing:.04em}
+.pilot-actions .btn.danger{border-color:rgba(255,136,128,.35);color:#ffaaa3;background:rgba(107,38,43,.18)}
+.pilot-actions .btn.active{border-color:rgba(155,242,213,.5);color:var(--mint);background:rgba(37,116,95,.16)}
+.pilot-status-line{display:flex;align-items:center;gap:8px;margin-top:11px;padding:9px 10px;border:1px solid rgba(94,183,195,.15);border-radius:7px;color:#92b4bd;font:8px var(--mono);letter-spacing:.07em}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#78929a;box-shadow:0 0 8px currentColor;flex:none}
+.status-dot.green{background:#73e7bd;color:#73e7bd}.status-dot.amber{background:#ffc36f;color:#ffc36f}
+.camera-preview{height:116px;margin-top:12px;position:relative;overflow:hidden;border-radius:8px;border:1px solid rgba(77,205,219,.24);background:radial-gradient(ellipse at 52% 55%,rgba(18,121,143,.5),transparent 58%),linear-gradient(180deg,#0b3b50,#041725);}
+.camera-preview:before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(106,219,232,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(106,219,232,.09) 1px,transparent 1px);background-size:19px 19px;opacity:.55}
+.camera-preview:after{content:"";position:absolute;left:0;right:0;height:2px;top:0;background:rgba(75,231,242,.6);box-shadow:0 0 14px #2bd4e6;animation:cameraScan 4s linear infinite}
+@keyframes cameraScan{0%{top:0}100%{top:100%}}
+.camera-hud{position:absolute;z-index:2;left:9px;right:9px;top:8px;display:flex;justify-content:space-between;color:#a9e8ec;font:7px var(--mono);letter-spacing:.12em}
+.camera-crosshair{position:absolute;z-index:1;left:50%;top:53%;width:28px;height:28px;transform:translate(-50%,-50%);border:1px solid rgba(150,244,244,.55);border-radius:50%;}
+.camera-crosshair:before,.camera-crosshair:after{content:"";position:absolute;background:rgba(150,244,244,.65)}
+.camera-crosshair:before{width:44px;height:1px;left:-9px;top:13px}.camera-crosshair:after{height:44px;width:1px;left:13px;top:-9px}
+.camera-cage{position:absolute;left:12%;right:12%;bottom:-14px;height:65px;border:1px solid rgba(119,208,217,.42);border-bottom:0;border-radius:50% 50% 0 0;transform:perspective(70px) rotateX(8deg)}
+.camera-cage:before,.camera-cage:after{content:"";position:absolute;top:0;bottom:0;width:1px;background:rgba(119,208,217,.32);left:33%}.camera-cage:after{left:66%}
+.camera-fish{position:absolute;z-index:1;color:rgba(176,233,234,.55);font-size:21px;filter:drop-shadow(0 0 8px rgba(70,215,224,.2));animation:fishDrift 11s ease-in-out infinite alternate}
+.camera-fish.one{left:19%;top:47%}.camera-fish.two{right:21%;top:35%;font-size:15px;animation-delay:-4s}
+@keyframes fishDrift{from{transform:translateX(-6px)}to{transform:translateX(12px)}}
+.camera-foot{position:absolute;z-index:2;bottom:7px;left:9px;color:#8db8c2;font:7px var(--mono);letter-spacing:.08em}
+.camera-preview.hidden-feed{filter:grayscale(.9);opacity:.3}
+.pilot-note{padding:0 17px 16px;color:#7999a3;font:8px/1.7 var(--mono);letter-spacing:.04em}
+.sensor-channel-grid{margin-bottom:14px}
+.sensor-channel{width:100%;text-align:left;cursor:pointer;position:relative;transition:.2s;color:inherit;font:inherit}
+.sensor-channel:after{content:"OPEN CHANNEL ↗";display:block;margin-top:11px;color:#648b97;font:7px var(--mono);letter-spacing:.1em}
+.sensor-channel:hover,.sensor-channel.active{border-color:rgba(66,217,229,.68);background:linear-gradient(145deg,rgba(18,82,99,.72),rgba(7,31,45,.95));box-shadow:inset 0 0 23px rgba(66,217,229,.06)}
+.sensor-channel.active:after{color:var(--cyan)}
+.sensor-detail-grid{display:grid;grid-template-columns:.82fr 1.18fr;gap:13px}
+.sensor-detail-card{padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,rgba(13,41,56,.96),rgba(7,27,40,.98));min-width:0}
+.sensor-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sensor-detail-kicker{color:var(--cyan);font:8px var(--mono);letter-spacing:.16em}
+.sensor-detail-title{margin:8px 0 0;font:600 26px/1 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.sensor-live-pill{color:var(--mint);border:1px solid rgba(155,242,213,.35);padding:6px 8px;border-radius:5px;font:7px var(--mono);white-space:nowrap}
+.sensor-main-reading{display:flex;align-items:baseline;gap:9px;margin:25px 0 8px}
+.sensor-main-reading strong{font:700 clamp(46px,6vw,70px)/.9 'Barlow Condensed',sans-serif;color:#f0ffff;letter-spacing:-.02em}
+.sensor-main-reading span{color:#91c3cc;font:11px var(--mono)}
+.sensor-band{height:7px;border-radius:10px;background:rgba(130,177,188,.13);overflow:hidden;margin:15px 0 9px}
+.sensor-band i{display:block;height:100%;width:50%;border-radius:inherit;background:linear-gradient(90deg,#1e879d,#65e8d3);box-shadow:0 0 13px rgba(66,217,229,.28);transition:width .3s}
+.sensor-range-row{display:flex;justify-content:space-between;gap:10px;color:#7e9ea8;font:8px var(--mono)}
+.sensor-explain{margin:18px 0 0;color:#9bb8c1;font-size:10px;line-height:1.8}
+.sensor-trend-card{display:flex;flex-direction:column}
+.sensor-chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#9ab8c2;font:8px var(--mono);letter-spacing:.12em}
+.sensor-chart-head b{color:var(--mint);font-weight:500}
+.sensor-chart{width:100%;height:132px;margin-top:16px;border-radius:8px;background:linear-gradient(180deg,rgba(19,75,91,.33),rgba(5,24,37,.25));border:1px solid rgba(103,182,194,.12)}
+.sensor-chart .gridline{stroke:rgba(133,194,203,.14);stroke-width:1;stroke-dasharray:3 5}
+.sensor-chart .trend-fill{fill:rgba(48,196,205,.11)}
+.sensor-chart .trend-line{fill:none;stroke:#4cdae3;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(76,218,227,.38))}
+.sensor-chart .trend-dot{fill:#c5ffff;stroke:#32bdca;stroke-width:2}
+.sensor-chart-legend{display:flex;justify-content:space-between;margin-top:9px;color:#6f929c;font:7px var(--mono);letter-spacing:.08em}
+.sensor-detail-foot{margin-top:auto;padding-top:14px;color:#7b9aa3;font:8px/1.7 var(--mono)}
+@media(max-width:1050px){.pilot-grid{grid-template-columns:1fr 1fr}.pilot-card:last-child{grid-column:1/-1}.sensor-detail-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.pilot-grid{grid-template-columns:1fr}.pilot-card:last-child{grid-column:auto}.sensor-detail-grid{grid-template-columns:1fr}.drive-layout{max-width:390px;margin:auto}.camera-preview{height:145px}.sensor-chart{height:115px}}
+@media(max-width:440px){.pilot-actions{grid-template-columns:1fr 1fr}.readout-grid{gap:6px}.readout{padding:9px}.readout b{font-size:20px}.pilot-console>.panel-top{align-items:flex-start;flex-direction:column}.pilot-console>.panel-top small{align-self:flex-start}}
+
+
+.attitude-label,.thruster-monitor-title{margin-top:12px;margin-bottom:7px;color:#7da2ad;font:8px var(--mono);letter-spacing:.12em}
+.attitude-control{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.attitude-control .hold-button{min-height:43px;font-size:8px}
+.attitude-control .hold-button b{font-size:15px}
+.attitude-control .hold-button kbd{font-size:7px}
+.sample-status{margin-top:10px;color:var(--mint);font:8px var(--mono);letter-spacing:.06em;min-height:12px;line-height:1.5}
+.thruster-monitor{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.thruster-state{min-width:0;padding:7px 4px;border:1px solid rgba(101,179,193,.16);border-radius:6px;background:rgba(8,34,48,.65);display:flex;flex-direction:column;align-items:center;gap:4px}
+.thruster-state i{width:7px;height:7px;border-radius:50%;background:#385660;display:block;box-shadow:none}
+.thruster-state.active i{background:#71e6bd;box-shadow:0 0 9px rgba(113,230,189,.7)}
+.thruster-state.vertical i{background:#49606a}
+.thruster-state.vertical.active i{background:#5bdcf0;box-shadow:0 0 9px rgba(91,220,240,.7)}
+.thruster-state b{font:8px var(--mono);color:#cde6e9}
+.thruster-state span{font:7px var(--mono);color:#7d9ca6}
+@media(max-width:760px){.attitude-control{grid-template-columns:repeat(2,minmax(0,1fr))}.thruster-monitor{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+
+.quick-sensor-title{margin-top:13px;margin-bottom:7px;color:#7da2ad;font:8px var(--mono);letter-spacing:.12em}
+.quick-sensor-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.quick-sensor{min-width:0;display:flex;justify-content:space-between;align-items:center;gap:7px;padding:8px;border:1px solid rgba(92,181,198,.2);border-radius:6px;background:rgba(8,35,49,.72);color:#91b3bc;font:7px var(--mono);letter-spacing:.07em;cursor:pointer;text-align:left;transition:.2s}
+.quick-sensor b{color:#e5fbfc;font:8px var(--mono);white-space:nowrap}
+.quick-sensor:hover,.quick-sensor.active{border-color:rgba(66,217,229,.65);background:rgba(25,97,112,.32);color:var(--cyan)}
+
+.nav-cta-group{display:flex;gap:8px;align-items:center}.nav-cta-group .nav-cta[aria-current="page"]{background:rgba(37,125,139,.15);border-color:rgba(76,224,233,.55)}@media(max-width:900px){.nav-cta-group{gap:5px}.nav-cta-group .nav-cta{padding:8px 9px;font-size:8px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="AquaGuard home"><span class="brand-mark">≋</span><span class="brand-name">AQUA<span>GUARD</span><small>ENP · ENGINEERING PROJECT</small></span></a>
+    <nav aria-label="Main navigation"><a href="#vehicle">VEHICLE</a><a href="#pilotConsole">PILOT CONSOLE</a><a href="#telemetry">SENSORS</a><a href="#blueprints">BLUEPRINTS</a><a href="#mission">MISSION SIM</a></nav>
+    <div class="nav-cta-group"><a class="nav-cta" href="index.html" aria-current="page">ENGINEERING</a><a class="nav-cta" href="dive.html" target="AquaGuardDive" rel="noopener" onclick="const w=window.open(this.href,'AquaGuardDive','popup=yes,width=1500,height=950,resizable=yes,scrollbars=no'); return !w;">DIVE STATION ↗</a></div>
+  </div>
+</header>
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">UNDERWATER ROBOTICS / AQUACULTURE</div>
+        <h1>MONITOR<br>BELOW THE<br><span>SURFACE.</span></h1>
+        <p class="hero-lead">Meet <b>AquaGuard</b> — a compact remotely operated underwater vehicle concept designed to support fish-farm inspection and water-quality monitoring. Explore its actual proposed architecture in an interactive 3D engineering showcase.</p>
+        <div class="hero-actions"><a class="btn primary" href="dive.html" target="AquaGuardDive" rel="noopener" onclick="const w=window.open(this.href,'AquaGuardDive','popup=yes,width=1500,height=950,resizable=yes,scrollbars=no'); return !w;">◉ &nbsp; PILOT UNDERWATER ↗</a><a class="btn subtle" href="#vehicle">EXPLORE THE VEHICLE</a></div>
+        <p style="margin:14px 0 0;max-width:620px;color:#8eabb6;font:10px/1.7 'DM Mono',monospace;letter-spacing:.04em">DIVE STATION CONTROLS · MOUSE: yaw / pitch, wheel = roll, left / right click = throttle ±5% · Z / S = thrust along the nose · ← → ↑ ↓ = world X / Y · Q / D = roll · SPACE = stop. <a href="dive.html" style="color:#4ce0e9;text-decoration:underline">Open the simulator</a>. Browser simulation only.</p>
+        <div class="hero-facts">
+          <div class="hero-fact"><b>60 × 40 × 30</b><span>PROPOSED ENVELOPE · CM</span></div>
+          <div class="hero-fact"><b>06</b><span>DUCTED THRUSTERS</span></div>
+          <div class="hero-fact"><b>04</b><span>WATER PARAMETERS</span></div>
+        </div>
+      </div>
+      <div class="hero-stage"><div id="heroCanvas"></div><div class="stage-caption"><span>FIG. 01 — AQUAGUARD ROV / ISOMETRIC VIEW</span><span>INTERACTIVE 3D CONCEPT</span></div></div>
+    </div>
+    <div class="hero-scroll">SCROLL TO EXPLORE &nbsp; ↓</div>
+  </section>
+
+  <section class="section" id="vehicle">
+    <div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">01 / VEHICLE EXPLORER</div><h2>Inspect the <span>machine.</span></h2></div><p>Rotate the assembly, zoom into the hardware, select a subsystem, or separate the components to understand how the proposed platform is organized.</p></div>
+      <div class="explorer-grid">
+        <div class="panel viewer-panel">
+          <div class="panel-top"><strong>INTERACTIVE 3D ASSEMBLY / ROV-01</strong><small>ORBIT · ZOOM · SELECT COMPONENTS</small></div>
+          <div class="viewer-area"><div id="mainCanvas"></div><div class="viewer-label">● MODEL LOADED / CONCEPT RENDER</div><div class="viewer-hint">DRAG TO ORBIT &nbsp;·&nbsp; SCROLL TO ZOOM &nbsp;·&nbsp; CLICK A PART</div></div>
+          <div class="viewer-controls">
+            <button class="btn" id="resetView">↺ RESET CAMERA</button><button class="btn" id="explodeView">◇ EXPLODED VIEW</button><button class="btn" id="cutawayView">▱ CUTAWAY</button><button class="btn" id="autoRotate">◎ AUTO ROTATE: OFF</button><button class="btn" id="lightToggle">☼ LIGHTS: ON</button>
+          </div>
+        </div>
+        <aside class="inspector">
+          <div class="panel">
+            <div class="panel-top"><strong>SUBSYSTEM INSPECTOR</strong><small id="partIndex">01 / 06</small></div>
+            <div class="inspector-card"><div class="part-kicker" id="partKicker">STRUCTURE / FRAME</div><h3 class="part-title" id="partTitle">Protective frame & pressure housing</h3><p class="part-copy" id="partDescription">A rigid tubular cage forms the vehicle’s protective skeleton. The central pressure-resistant enclosure houses the main equipment while the open frame leaves the thrusters and sensor array accessible.</p><div class="part-meta" id="partMeta">DESIGN MATERIAL · MARINE-GRADE ALUMINIUM ALLOY 5083</div></div>
+            <div class="parts-grid">
+              <button class="part-btn active" data-part="0"><b>01 / FRAME + HULL</b><span>STRUCTURE & PROTECTION</span></button>
+              <button class="part-btn" data-part="1"><b>02 / THRUSTERS</b><span>6-DOF PROPULSION</span></button>
+              <button class="part-btn" data-part="2"><b>03 / CAMERA + LEDS</b><span>FRONT IMAGING</span></button>
+              <button class="part-btn" data-part="3"><b>04 / SENSOR ARRAY</b><span>WATER QUALITY</span></button>
+              <button class="part-btn" data-part="4"><b>05 / CONTROL UNIT</b><span>PROCESSING + PCB</span></button>
+              <button class="part-btn" data-part="5"><b>06 / BATTERY PACK</b><span>ONBOARD POWER</span></button>
+            </div>
+          </div>
+          <div class="panel spec-mini"><div class="panel-top" style="padding:0 0 12px;border:0"><strong>DESIGN ENVELOPE</strong><small>PROPOSED</small></div>
+            <div class="spec-line"><span>Overall length</span><b>600 mm</b></div><div class="spec-line"><span>Overall width</span><b>400 mm</b></div><div class="spec-line"><span>Overall height</span><b>300 mm</b></div><div class="spec-line"><span>Propulsion</span><b>6 ducted units</b></div><div class="spec-foot">ENVELOPE SHOWN AS A CONCEPTUAL TARGET; FINAL PACKAGING AND DIMENSIONS REQUIRE VALIDATION.</div>
+          </div>
+        </aside>
+      </div>
+      <div class="panel pilot-console" id="pilotConsole">
+        <div class="panel-top"><strong>ROV-01 / MANUAL PILOT CONSOLE</strong><small>LOCAL SIMULATION · KEYBOARD + TOUCH CONTROLS</small></div>
+        <div class="pilot-grid">
+          <div class="pilot-card">
+            <div class="pilot-card-title"><span>01 / MOVEMENT</span><small>TAP TO TOGGLE · KEYBOARD TO HOLD</small></div>
+            <div class="drive-layout">
+              <div class="control-pad">
+                <div class="control-blank"></div>
+                <button class="hold-button" data-drive="forward" aria-label="Move forward"><b>↑</b>FORWARD<kbd>W / ↑</kbd></button>
+                <div class="control-blank"></div>
+                <button class="hold-button" data-drive="strafeLeft" aria-label="Strafe left"><b>←</b>LEFT<kbd>A</kbd></button>
+                <button class="hold-button stop-pad" id="stopPad" aria-label="Stop movement"><b>■</b>STOP<kbd>SPACE</kbd></button>
+                <button class="hold-button" data-drive="strafeRight" aria-label="Strafe right"><b>→</b>RIGHT<kbd>D</kbd></button>
+                <div class="control-blank"></div>
+                <button class="hold-button" data-drive="reverse" aria-label="Move backward"><b>↓</b>REVERSE<kbd>S / ↓</kbd></button>
+                <div class="control-blank"></div>
+              </div>
+              <div class="vertical-control">
+                <button class="hold-button" data-drive="ascend" aria-label="Ascend"><b>＋</b>ASCEND<kbd>R</kbd></button>
+                <button class="hold-button" data-drive="descend" aria-label="Descend"><b>−</b>DESCEND<kbd>F</kbd></button>
+                <button class="hold-button" data-drive="yawLeft" aria-label="Rotate left"><b>↶</b>YAW L<kbd>Q</kbd></button>
+                <button class="hold-button" data-drive="yawRight" aria-label="Rotate right"><b>↷</b>YAW R<kbd>E</kbd></button>
+              </div>
+            </div>
+            <div class="attitude-label">ATTITUDE CONTROL / PITCH + ROLL</div>
+            <div class="attitude-control">
+              <button class="hold-button" data-drive="pitchUp"><b>⤴</b>PITCH UP<kbd>T</kbd></button>
+              <button class="hold-button" data-drive="pitchDown"><b>⤵</b>PITCH DOWN<kbd>G</kbd></button>
+              <button class="hold-button" data-drive="rollLeft"><b>⟲</b>ROLL LEFT<kbd>Z</kbd></button>
+              <button class="hold-button" data-drive="rollRight"><b>⟳</b>ROLL RIGHT<kbd>X</kbd></button>
+            </div>
+            <div class="key-help"><strong>TOUCH / MOUSE:</strong> tap a direction to keep moving; tap it again or press STOP to release.<br><strong>KEYBOARD:</strong> hold W/S forward · A/D lateral · Q/E yaw · R/F vertical · T/G pitch · Z/X roll · SPACE stop. First movement auto-arms the local simulation.</div>
+          </div>
+          <div class="pilot-card">
+            <div class="pilot-card-title"><span>02 / FLIGHT INSTRUMENTS</span><small>SIMULATED TELEMETRY</small></div>
+            <div class="readout-grid">
+              <div class="readout"><span>DEPTH</span><b id="depthReadout">12.0 <small>m</small></b></div>
+              <div class="readout"><span>HEADING</span><b id="headingReadout">000 <small>°</small></b></div>
+              <div class="readout"><span>ALTITUDE / LOCAL Y</span><b id="altitudeReadout">0.0 <small>m</small></b></div>
+              <div class="readout"><span>BATTERY ESTIMATE</span><b id="batteryReadout">96 <small>%</small></b></div>
+              <div class="readout"><span>PITCH</span><b id="pitchReadout">0.0 <small>°</small></b></div>
+              <div class="readout"><span>ROLL</span><b id="rollReadout">0.0 <small>°</small></b></div>
+            </div>
+            <div class="throttle-control"><label for="throttleRange"><span>THRUSTER POWER LIMIT</span><strong id="throttleLabel">55%</strong></label><input id="throttleRange" type="range" min="10" max="100" step="5" value="55"><div class="range-ends"><span>10% / FINE</span><span>100% / MAX DEMO</span></div></div>
+            <div class="pilot-status-line"><i class="status-dot" id="armedDot"></i><span id="pilotStateText">PROPULSION DISARMED · SAFE STATE</span></div>
+            <div class="pilot-actions"><button class="btn primary" id="armButton">⚡ ARM THRUSTERS</button><button class="btn" id="zeroPosition">⌖ ZERO POSITION</button></div>
+          </div>
+          <div class="pilot-card">
+            <div class="pilot-card-title"><span>03 / VEHICLE SYSTEMS</span><small>COMMANDS</small></div>
+            <div class="pilot-actions">
+              <button class="btn active" id="pilotLights">☼ LIGHTS: ON</button>
+              <button class="btn" id="cameraToggle">▣ CAMERA: ON</button>
+              <button class="btn" id="sampleButton">⌁ TAKE WATER SAMPLE</button>
+              <button class="btn danger" id="emergencyStop">■ EMERGENCY STOP</button>
+            </div>
+            <div class="quick-sensor-title">QUICK SENSOR ACCESS / OPEN INSTRUMENT</div>
+            <div class="quick-sensor-grid">
+              <button class="quick-sensor" data-quick-sensor="temp">TEMP <b id="quickTemp">22.4 °C</b></button>
+              <button class="quick-sensor" data-quick-sensor="ph">pH <b id="quickPh">7.80</b></button>
+              <button class="quick-sensor" data-quick-sensor="do">DISSOLVED O₂ <b id="quickDo">7.1 mg/L</b></button>
+              <button class="quick-sensor" data-quick-sensor="turb">TURBIDITY <b id="quickTurb">4.2 NTU</b></button>
+            </div>
+            <div class="pilot-status-line"><i class="status-dot green" id="cameraDot"></i><span id="cameraStateText">FRONT CAMERA / SIMULATED FEED ACTIVE</span></div>
+            <div class="sample-status" id="sampleStatus">NO SAMPLE STORED / READY</div>
+            <div class="camera-preview" id="cameraPreview" aria-label="Illustrative underwater camera feed">
+              <div class="camera-hud"><span>CAM-01 / FORWARD</span><span id="cameraHeading">HDG 000°</span></div><div class="camera-cage"></div><div class="camera-fish one">◂))</div><div class="camera-fish two">◂)</div><div class="camera-crosshair"></div><div class="camera-foot">SIMULATED OPTICAL VIEW · NO REAL VIDEO INPUT</div>
+            </div>
+            <div class="thruster-monitor-title">PROPULSION OUTPUT / 6 UNITS</div>
+            <div class="thruster-monitor">
+              <div class="thruster-state"><i id="thrusterLight0"></i><b>T1</b><span id="thrusterOutput0">0%</span></div>
+              <div class="thruster-state"><i id="thrusterLight1"></i><b>T2</b><span id="thrusterOutput1">0%</span></div>
+              <div class="thruster-state"><i id="thrusterLight2"></i><b>T3</b><span id="thrusterOutput2">0%</span></div>
+              <div class="thruster-state"><i id="thrusterLight3"></i><b>T4</b><span id="thrusterOutput3">0%</span></div>
+              <div class="thruster-state vertical"><i id="thrusterLight4"></i><b>V1</b><span id="thrusterOutput4">0%</span></div>
+              <div class="thruster-state vertical"><i id="thrusterLight5"></i><b>V2</b><span id="thrusterOutput5">0%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="pilot-note">SIMULATOR NOTE — keyboard and touch inputs move the 3D concept model in this webpage only. They do not connect to, transmit commands to, or operate a physical submarine. Movement, depth, heading, battery, camera imagery, and propulsion response are illustrative.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="systems" style="padding-top:28px">
+    <div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">02 / SUBSYSTEM ARCHITECTURE</div><h2>Built around <span>the mission.</span></h2></div><p>Each assembly serves a defined role in monitoring underwater farm environments. Select any subsystem in the 3D viewer above to highlight its position.</p></div>
+      <div class="subsystem-grid">
+        <article class="panel subsystem"><div class="subsystem-num">SYS / 01</div><div class="subsystem-icon">▦</div><h3>Protective structure</h3><p>A tubular open-frame layout protects the central equipment and provides mounting points for propulsion, lighting, camera hardware, and the sensor assembly.</p><a class="more" href="#vehicle" data-jump-part="0">INSPECT FRAME ↗</a></article>
+        <article class="panel subsystem"><div class="subsystem-num">SYS / 02</div><div class="subsystem-icon">◉</div><h3>Six-thruster propulsion</h3><p>Four horizontal vectored thrusters and two vertical units are represented in the concept to support translation and depth control around aquaculture structures.</p><a class="more" href="#vehicle" data-jump-part="1">INSPECT THRUSTERS ↗</a></article>
+        <article class="panel subsystem"><div class="subsystem-num">SYS / 03</div><div class="subsystem-icon">◎</div><h3>Imaging & lighting</h3><p>A forward-facing underwater camera is positioned between two LED lamps to illuminate the inspection area and capture visual information.</p><a class="more" href="#vehicle" data-jump-part="2">INSPECT CAMERA ↗</a></article>
+        <article class="panel subsystem"><div class="subsystem-num">SYS / 04</div><div class="subsystem-icon">⌁</div><h3>Water-quality probes</h3><p>The underside sensor cluster represents temperature, pH, dissolved oxygen, and turbidity measurement points for water-condition monitoring.</p><a class="more" href="#vehicle" data-jump-part="3">INSPECT SENSORS ↗</a></article>
+        <article class="panel subsystem"><div class="subsystem-num">SYS / 05</div><div class="subsystem-icon">▤</div><h3>Control & processing</h3><p>The central electronics module and circuit board represent the onboard control layer for handling sensor data, camera feeds, and vehicle commands.</p><a class="more" href="#vehicle" data-jump-part="4">INSPECT CONTROL ↗</a></article>
+        <article class="panel subsystem"><div class="subsystem-num">SYS / 06</div><div class="subsystem-icon">▰</div><h3>Energy storage</h3><p>An enclosed rechargeable battery module is located inside the frame to supply the propulsion, sensing, lighting, and control subsystems.</p><a class="more" href="#vehicle" data-jump-part="5">INSPECT BATTERY ↗</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:24px">
+    <div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">03 / INTERNAL ARCHITECTURE</div><h2>What sits <span>inside?</span></h2></div><p>The vehicle is not just an outer frame. Its internal packaging brings together the power source, processing electronics, wiring routes, and the pressure-resistant enclosure.</p></div>
+      <div class="arch-grid">
+        <div class="panel arch-card"><h3>From frame to function.</h3><p>The central equipment bay keeps the main electrical assemblies protected and mechanically supported. The following arrangement is a conceptual packaging study, not a manufacturing drawing.</p>
+          <div class="arch-list">
+            <div class="arch-row"><div class="num">01</div><div><b>Control electronics</b><span>Processing board, power distribution, connectors, and cable routing.</span></div></div>
+            <div class="arch-row"><div class="num">02</div><div><b>Battery module</b><span>Enclosed battery pack positioned within the central frame volume.</span></div></div>
+            <div class="arch-row"><div class="num">03</div><div><b>Pressure housing</b><span>Protected enclosure concept for components that require a sealed environment.</span></div></div>
+            <div class="arch-row"><div class="num">04</div><div><b>Modular payload zone</b><span>Mounting area for the sensor module and future aquaculture inspection payloads.</span></div></div>
+          </div>
+        </div>
+        <div class="panel arch-visual"><img src="assets/aquaguard-presentation-board.webp" alt="AquaGuard engineering presentation board showing its internal architecture and ROV design"><div class="arch-overlay">REFERENCE DESIGN SHEET / INTERNAL ARCHITECTURE</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="blueprints" style="padding-top:25px">
+    <div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">04 / ENGINEERING DOCUMENTATION</div><h2>Read the <span>drawings.</span></h2></div><p>These are the project’s reference design sheets. Open either image at full size to inspect the dimensions, annotations, exploded component details, and orthographic views.</p></div>
+      <div class="blueprint-grid">
+        <article class="panel blueprint-card"><a class="blueprint-image" href="assets/aquaguard-technical-blueprint.webp" target="_blank" rel="noopener"><img src="assets/aquaguard-technical-blueprint.webp" alt="AquaGuard detailed technical blueprint with isometric, front, side, and top views"></a><div class="blueprint-meta"><b>Technical blueprint / component sheet</b><p>Monochrome engineering reference with central isometric assembly, thruster detail, camera, sensor module, and orthographic views.</p></div></article>
+        <article class="panel blueprint-card"><a class="blueprint-image" href="assets/aquaguard-presentation-board.webp" target="_blank" rel="noopener"><img src="assets/aquaguard-presentation-board.webp" alt="AquaGuard underwater ROV presentation board with design highlights and specifications"></a><div class="blueprint-meta"><b>Presentation board / system overview</b><p>Rendered project poster showing the vehicle, dimensions, internal architecture, key features, and close-up subsystem references.</p></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="telemetry" style="padding-top:25px">
+    <div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">05 / WATER MONITORING INTERFACE</div><h2>Observe the <span>environment.</span></h2></div><p>A preview of the parameters AquaGuard is designed to monitor. The changing values below are generated demo data to demonstrate the interface only.</p></div>
+      <div class="telemetry-grid sensor-channel-grid">
+        <button class="panel metric sensor-channel active" data-sensor="temp"><div class="metric-label">WATER TEMPERATURE</div><div class="metric-number" id="tempValue">22.4<em> °C</em></div><div class="metric-status">● SIMULATED DATA</div><div class="meter"><i id="tempMeter" style="--w:56%"></i></div></button>
+        <button class="panel metric sensor-channel" data-sensor="ph"><div class="metric-label">pH LEVEL</div><div class="metric-number" id="phValue">7.80</div><div class="metric-status">● SIMULATED DATA</div><div class="meter"><i id="phMeter" style="--w:65%"></i></div></button>
+        <button class="panel metric sensor-channel" data-sensor="do"><div class="metric-label">DISSOLVED OXYGEN</div><div class="metric-number" id="doValue">7.1<em> mg/L</em></div><div class="metric-status">● SIMULATED DATA</div><div class="meter"><i id="doMeter" style="--w:71%"></i></div></button>
+        <button class="panel metric sensor-channel" data-sensor="turb"><div class="metric-label">TURBIDITY</div><div class="metric-number" id="turbValue">4.2<em> NTU</em></div><div class="metric-status">● SIMULATED DATA</div><div class="meter"><i id="turbMeter" style="--w:28%"></i></div></button>
+      </div>
+      <div class="sensor-detail-grid">
+        <div class="sensor-detail-card">
+          <div class="sensor-detail-head"><div><div class="sensor-detail-kicker" id="sensorKicker">CHANNEL 01 / THERMAL</div><h3 class="sensor-detail-title" id="sensorTitle">Water temperature</h3></div><span class="sensor-live-pill">● DEMO STREAM</span></div>
+          <div class="sensor-main-reading"><strong id="sensorMainValue">22.4</strong><span id="sensorMainUnit">°C</span></div>
+          <div class="sensor-range-row"><span id="sensorStatus">WITHIN DISPLAY BAND</span><span id="sensorPercent">56% SCALE</span></div>
+          <div class="sensor-band"><i id="sensorBandFill" style="width:56%"></i></div>
+          <div class="sensor-range-row"><span id="sensorLow">15 °C</span><span>ILLUSTRATIVE SCALE</span><span id="sensorHigh">30 °C</span></div>
+          <p class="sensor-explain" id="sensorDescription">Temperature channel representing the water-temperature probe mounted on the underside sensor rail.</p>
+        </div>
+        <div class="sensor-detail-card sensor-trend-card">
+          <div class="sensor-chart-head"><span>CHANNEL HISTORY / LAST 60 SECONDS</span><b id="sensorTrendState">STABLE · DEMO</b></div>
+          <svg class="sensor-chart" viewBox="0 0 520 132" preserveAspectRatio="none" role="img" aria-label="Illustrative sensor trend chart"><path class="gridline" d="M0 33H520 M0 66H520 M0 99H520"/><path class="trend-fill" id="sensorTrendFill" d="M0 95 L520 95 L520 132 L0 132 Z"/><polyline class="trend-line" id="sensorTrendLine" points="0,70 40,63 80,66 120,54 160,62 200,47 240,53 280,44 320,55 360,40 400,48 440,39 480,45 520,36"/><circle class="trend-dot" id="sensorTrendDot" cx="520" cy="36" r="4"/></svg>
+          <div class="sensor-chart-legend"><span>−60 S</span><span>LIVE SAMPLE →</span><span>NOW</span></div>
+          <div class="sensor-detail-foot">TREND IS SYNTHETIC AND EXISTS ONLY TO DEMONSTRATE HOW A FUTURE SENSOR CHANNEL COULD BE DISPLAYED. SELECT ANOTHER CHANNEL ABOVE TO SWITCH THE INSTRUMENT.</div>
+        </div>
+      </div>
+      <div class="telemetry-note">DEMO MODE — VALUES ARE NOT MEASURED BY A REAL AQUAGUARD DEVICE AND MUST NOT BE USED FOR AQUACULTURE DECISIONS.</div>
+    </div>
+  </section>
+
+  <section class="section" id="mission" style="padding-top:24px">
+    <div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">06 / MISSION SEQUENCE</div><h2>Run an <span>inspection.</span></h2></div><p>Start the mission simulator to see how a monitoring sortie could be organized from deployment through water sampling and reporting.</p></div>
+      <div class="mission-grid">
+        <div class="panel mission-console">
+          <div class="mission-head"><h3>Aquaculture inspection / 01</h3><div class="mission-state" id="missionState">STANDBY</div></div>
+          <p class="mission-desc">Illustrative operating sequence for a fish-farm inspection. The simulator advances through each stage and updates the mission log; it does not control a physical vehicle.</p>
+          <div class="mission-steps">
+            <div class="mission-step" id="missionStep0"><div class="n">STAGE 01</div><b>DEPLOY</b><small>Water entry</small></div>
+            <div class="mission-step" id="missionStep1"><div class="n">STAGE 02</div><b>APPROACH</b><small>Navigate cage</small></div>
+            <div class="mission-step" id="missionStep2"><div class="n">STAGE 03</div><b>SAMPLE</b><small>Read probes</small></div>
+            <div class="mission-step" id="missionStep3"><div class="n">STAGE 04</div><b>INSPECT</b><small>Camera survey</small></div>
+            <div class="mission-step" id="missionStep4"><div class="n">STAGE 05</div><b>REPORT</b><small>Store results</small></div>
+          </div>
+          <div class="mission-actions"><button class="btn primary" id="startMission">▶ &nbsp; START SIMULATION</button><button class="btn" id="resetMission">↺ &nbsp; RESET</button></div>
+        </div>
+        <div class="panel mission-log"><h3>Mission activity log</h3><div id="missionLog"><div class="log-entry"><span>00:00</span> SYSTEM READY — awaiting simulation start.</div><div class="log-entry"><span>NOTE</span> All mission events are illustrative software states.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:20px">
+    <div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">07 / CONCEPT SPECIFICATIONS</div><h2>Proposed design <span>targets.</span></h2></div><p>Values transcribed from the project’s presentation board. Performance figures are targets only and have not been demonstrated by a validated prototype.</p></div>
+      <div class="spec-grid">
+        <div class="panel spec-box"><span>DIMENSIONS</span><b>60 × 40 × 30 cm</b><small>PROPOSED ENVELOPE</small></div>
+        <div class="panel spec-box"><span>FRAME MATERIAL</span><b>Aluminium 5083</b><small>MARINE-GRADE CONCEPT</small></div>
+        <div class="panel spec-box"><span>OPERATING DEPTH</span><b>300 m</b><small>DESIGN TARGET</small></div>
+        <div class="panel spec-box"><span>OPERATING TIME</span><b>6–8 hours</b><small>DESIGN TARGET</small></div>
+        <div class="panel spec-box"><span>MAXIMUM SPEED</span><b>1–2 m/s</b><small>DESIGN TARGET</small></div>
+      </div>
+      <div class="concept-disclaimer">ENGINEERING NOTE: MATERIAL SELECTION, PRESSURE-HOUSING DESIGN, BUOYANCY, POWER BUDGET, THRUSTER PERFORMANCE, SEALING, AND STRUCTURAL SAFETY REQUIRE ENGINEERING CALCULATIONS AND PHYSICAL VALIDATION.</div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap footer-row"><div><div class="footer-brand">AQUA<span>GUARD</span></div><div style="margin-top:7px">ENP / ENGINEERING PROJECT / TEAM 40</div></div><div class="footer-note">MONITOR · PROTECT · SUSTAIN<br>INTERACTIVE CONCEPT SHOWCASE — NOT A VALIDATED UNDERWATER VEHICLE.</div></div></footer>
+<div class="toast" id="toast">READY</div>
+
+<script src="assets/js/index.bundle.js"></script>
+</body>
+</html>

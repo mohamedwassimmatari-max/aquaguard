@@ -1,0 +1,28 @@
+AQUAGUARD — ONE GITHUB PAGES WEBSITE (two linked pages)
+
+  index.html  — Engineering showcase (3D model, subsystems, sensors, blueprints).
+  dive.html   — Dive Station: pilot the ROV underwater with mouse + keyboard.
+
+RUN LOCALLY: just double-click index.html or dive.html (Chrome / Edge / Firefox).
+Optional local server:
+  python -m http.server 8000
+  http://localhost:8000/            (Engineering)
+  http://localhost:8000/dive.html   (Dive Station)
+
+DIVE STATION CONTROLS
+  Mouse (no click needed)  left/right = yaw · up = nose DOWN, down = nose UP · wheel = roll
+  Left click / right click throttle +5 / -5 points
+  Z / S                    thrust forward / reverse along the nose (follows pitch + yaw)
+  Arrow keys               move along world X (left/right) and world Y (up/down); heading unchanged
+  Q / D                    roll left / right
+  R (hold)                 level attitude
+  Space                    clear all commands and brake
+Full guide: CONTROLS.md
+
+PUBLISH: create repo "aquaguard-rov", upload THIS folder's contents to the root,
+Settings > Pages > Deploy from a branch > main > / (root) > Save.
+  https://USERNAME.github.io/aquaguard-rov/
+  https://USERNAME.github.io/aquaguard-rov/dive.html
+
+Three.js is bundled in assets/js/. Only the Google Fonts stylesheet is online (optional).
+Everything is a browser simulation; no physical hardware or sensors are involved.
